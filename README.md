@@ -1,6 +1,6 @@
 # Space Blocks
 
-An arcade game: steer a small ship up through falling blocks, collect fruit and shields, with its own generated music. Arrow keys and Space on a computer, on-screen buttons on a phone.
+An arcade game: steer a small ship up through a field of blocks and collect fruit for shields, with its own generated music. Arrow keys and Space on a computer, on-screen buttons on a phone.
 
 Live: https://pteroscillator.github.io/space-blocks/
 
