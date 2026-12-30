@@ -263,7 +263,7 @@
             color: var(--border-hover);
             cursor: pointer;
             line-height: 0;
-            transition: color 0.3s;
+            transition: none; /* buttons never fade */
         }
 
         .desktop-nav-toggle:hover {
@@ -433,8 +433,9 @@
             color: #999;
             text-align: center;
         }
-        .modal-version {
+        .modal-credit {
             font-size: 11px;
+            line-height: 1.5;
             color: #808080;
             text-align: center;
         }
@@ -456,7 +457,7 @@
             align-items: stretch;
         }
         .modal-music-toggle,
-        .modal-exit {
+        .modal-home {
             display: flex;
             align-items: center;
             justify-content: center;
@@ -470,10 +471,10 @@
             padding: 6px 20px;
             cursor: pointer;
             font-family: inherit;
-            transition: color 0.3s, border-color 0.3s;
+            transition: none; /* buttons never fade */
         }
         .modal-music-toggle:hover,
-        .modal-exit:hover {
+        .modal-home:hover {
             border-color: #fff;
         }
         .modal-music-toggle .music-status {
@@ -499,7 +500,7 @@
             .modal-start-hint {
                 margin: 0;
             }
-            .modal-exit {
+            .modal-home {
                 padding: 4px 16px;
             }
         }
@@ -545,12 +546,15 @@
                         <p class="modal-about">Fly up through the blocks and climb as high as you can. Hitting a block too fast costs health. Each fruit gives a shield, and a shield breaks the next block you touch. Every 100 lines is a new level and refills your health.</p>
                         <div class="modal-controls" id="modal-controls"></div>
                         <div class="modal-start-hint modal-color-cycle">Click/tap anywhere to start</div>
-                        <img src="pteroscillator-QRcode.svg" width="160" height="160" alt="QR code to pteroscillator.github.io" class="modal-qr">
+                        <a href="https://pteroscillator.github.io/" class="modal-qr-link"><img src="pteroscillator-QRcode.svg" width="160" height="160" alt="QR code to pteroscillator.github.io" class="modal-qr"></a>
                         <div class="modal-buttons">
                             <button type="button" class="modal-music-toggle off" id="music-toggle">Music:&nbsp;<span class="music-status">Off</span></button>
-                            <a href="https://pteroscillator.github.io/" class="modal-exit" id="modal-exit">Exit</a>
+                            <a href="https://pteroscillator.github.io/" class="modal-home" id="modal-home">Home</a>
                         </div>
-                        <p class="modal-version">v1.0.0</p>
+                        <div class="modal-credit">
+                            <p>by pteroscillator</p>
+                            <p>v1.0.1</p>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -2070,7 +2074,6 @@
         // --- Splash screen ---
         let gameStarted = false;
         const modalOverlay = document.getElementById('modal-overlay');
-        const modalExit = document.getElementById('modal-exit');
         const modalControls = document.getElementById('modal-controls');
 
         const mobileQuery = window.matchMedia('(max-width: 768px)');
@@ -2152,10 +2155,12 @@
         document.addEventListener('touchend', earlyAudioUnlock);
         document.addEventListener('click', earlyAudioUnlock);
 
-        // Click/tap anywhere except exit starts the game
+        const modalLinks = Array.from(modalOverlay.querySelectorAll('a'));
+
+        // Click/tap anywhere except the links (QR code, Home) and the music button starts the game
         function handleModalStart(e) {
             if (e.target === musicToggleBtn || musicToggleBtn.contains(e.target)) return;
-            if (e.target === modalExit || modalExit.contains(e.target)) return;
+            if (modalLinks.some((link) => link.contains(e.target))) return;
             e.preventDefault();
             startFromSplash();
         }
@@ -2203,9 +2208,11 @@
             }
         });
 
-        // Prevent exit/logo links from starting the game
-        modalExit.addEventListener('click', (e) => {
-            e.stopPropagation();
+        // The links do not start the game
+        modalLinks.forEach((link) => {
+            link.addEventListener('click', (e) => {
+                e.stopPropagation();
+            });
         });
 
         // Nav icon tap handler (mobile) + game over handler
